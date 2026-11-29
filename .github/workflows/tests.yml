@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        os: [macos-latest, macos-15-intel, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Set up Homebrew
@@ -53,7 +53,7 @@ jobs:
           tap_dir="$(brew --repository acedatacloud/tap)"
           git -C "$tap_dir" fetch origin "$GITHUB_SHA"
           git -C "$tap_dir" checkout --detach FETCH_HEAD
-          brew install --build-from-source --verbose acedatacloud/tap/coding-bridge acedatacloud/tap/acedatacloud-cli
+          brew install --build-from-source --verbose acedatacloud/tap/coding-bridge acedatacloud/tap/acedatacloud-cli acedatacloud/tap/happyhorse-cli acedatacloud/tap/wan-cli
 
       - name: Verify the CLI works
         run: |
@@ -65,9 +65,17 @@ jobs:
         run: |
           brew test acedatacloud/tap/coding-bridge
           brew test acedatacloud/tap/acedatacloud-cli
+          brew test acedatacloud/tap/happyhorse-cli
+          brew test acedatacloud/tap/wan-cli
+
+      - name: Audit the media formulas
+        run: brew audit --strict acedatacloud/tap/acedatacloud-cli acedatacloud/tap/happyhorse-cli acedatacloud/tap/wan-cli
 
       - name: Verify installed adc media commands with a local HTTP fixture
         run: python3 "$(brew --repository acedatacloud/tap)/.github/scripts/test_adc_media.py" "$(brew --prefix acedatacloud/tap/acedatacloud-cli)/bin/adc"
+
+      - name: Verify the two independently installed media CLIs
+        run: python3 "$(brew --repository acedatacloud/tap)/.github/scripts/test_standalone_media.py" "$(brew --prefix acedatacloud/tap/happyhorse-cli)/bin/happyhorse-cli" "$(brew --prefix acedatacloud/tap/wan-cli)/bin/wan-cli"
 
       - name: Verify brew services sees the daemon
         run: |

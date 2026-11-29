@@ -30,6 +30,15 @@ adc video "A heron lands by the lake" --service kling --model kling-v3 --mode pr
 
 Use `adc task <task-id> --service <service>` to retrieve an existing media task. See the [CLI documentation](https://github.com/AceDataCloud/AceDataCloudCli) for command options.
 
+## HappyHorse and Wan
+
+| CLI | Independent formula | Original task lookup |
+| --- | --- | --- |
+| <img src="https://cdn.acedata.cloud/2841e8c719.png" width="20" height="20" alt=""> HappyHorse | `brew install acedatacloud/tap/happyhorse-cli` | `happyhorse task <task-id>` |
+| <img src="https://cdn.acedata.cloud/a033884259.png" width="20" height="20" alt=""> Wan | `brew install acedatacloud/tap/wan-cli` | `wan task <task-id>` |
+
+Use a product-scoped [Ace application key](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen) as `ACEDATACLOUD_API_TOKEN`. Run `happyhorse generate --help` or `wan generate --help` for the published model and video options. Save the original ID from a generation and pass it to the matching `task` command.
+
 ## coding-bridge
 
 Run Claude Code / Codex on your own machine and drive it from the web.
@@ -86,5 +95,5 @@ brew update-python-resources acedatacloud/tap/coding-bridge
 ```
 
 CI (`.github/workflows/tests.yml`) runs `brew test-bot` plus a real
-`brew install --build-from-source` on macOS and Ubuntu for every push, so a
+`brew install --build-from-source` on arm64 macOS, Intel macOS and Ubuntu for every push, so a
 broken formula fails loudly rather than silently.
