@@ -3,8 +3,8 @@ class AcedatacloudCli < Formula
 
   desc "Generate media, search the web and retrieve Ace Data Cloud tasks"
   homepage "https://github.com/AceDataCloud/AceDataCloudCli"
-  url "https://files.pythonhosted.org/packages/93/25/ccc0fc173918d2c7bc8a399028e8a3c2c27b5b93bd61b4a3c120a931e76d/acedatacloud_cli-2026.11.29.0.tar.gz"
-  sha256 "ea366a6d96987c6f8c3fed5efa8edf8b82a6d29d2ba6168be1c27993ac3ff7da"
+  url "https://files.pythonhosted.org/packages/a6/c2/6b690907cea75fcd6e960b9f0f0d526ae0997ae031b3a94b038b6d25800b/acedatacloud_cli-2026.11.30.0.tar.gz"
+  sha256 "9cc126d6e76f668a2341870b5220a8881e3c6b20a17a5c8b459ca548be204df7"
   license "MIT"
 
   depends_on "certifi" => :no_linkage
@@ -85,6 +85,8 @@ class AcedatacloudCli < Formula
     videos = shell_output("#{bin}/adc video --help")
     assert_match "seedance", videos
     assert_match "kling", videos
+    assert_match "happyhorse", videos
+    assert_match "wan", videos
     assert_match "acemusic", shell_output("#{bin}/adc services")
     packages = JSON.parse(shell_output("#{bin}/adc packages suno --json"))
     assert_includes packages.fetch("services").map { |service| service.fetch("slug") }, "suno"
