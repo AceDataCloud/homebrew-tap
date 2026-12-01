@@ -11,6 +11,7 @@ formulae=(
   acedatacloud/tap/acedatacloud-cli
   acedatacloud/tap/happyhorse-cli
   acedatacloud/tap/wan-cli
+  acedatacloud/tap/midjourney-cli
 )
 
 brew install --build-from-source --verbose "${formulae[@]}"
@@ -27,6 +28,8 @@ python3 "$tap_dir/.github/scripts/test_adc_media.py" "$(brew --prefix acedataclo
 python3 "$tap_dir/.github/scripts/test_standalone_media.py" \
   "$(brew --prefix acedatacloud/tap/happyhorse-cli)/bin/happyhorse-cli" \
   "$(brew --prefix acedatacloud/tap/wan-cli)/bin/wan-cli"
+
+python3 "$tap_dir/.github/scripts/test_midjourney_cli.py" "$(brew --prefix acedatacloud/tap/midjourney-cli)/bin/midjourney"
 
 # Check registration without starting the service, which needs a paired node.
 brew services list | grep -i coding-bridge

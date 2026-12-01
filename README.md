@@ -39,6 +39,16 @@ Use `adc task <task-id> --service <service>` to retrieve an existing media task.
 
 Use a product-scoped [Ace application key](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen) as `ACEDATACLOUD_API_TOKEN`. Run `happyhorse generate --help` or `wan generate --help` for the published model and video options. Save the original ID from a generation and pass it to the matching `task` command.
 
+## Midjourney
+
+```bash
+brew install acedatacloud/tap/midjourney-cli
+midjourney imagine --help
+midjourney task <task-id>
+```
+
+The formula installs the [Midjourney CLI](https://pypi.org/project/midjourney-pro-cli/) for Ace Data Cloud. Generation and task retrieval require an existing Ace Data Cloud application with Midjourney service access. Set that application's key as `ACEDATACLOUD_API_TOKEN`.
+
 ## coding-bridge
 
 Run Claude Code / Codex on your own machine and drive it from the web.
