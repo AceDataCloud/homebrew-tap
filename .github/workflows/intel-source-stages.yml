@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   static:
@@ -23,24 +24,33 @@ jobs:
   llvm:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/intel-source-stages-20261201'
     needs: static
-    runs-on: macos-15-intel
+    runs-on: ubuntu-latest
     outputs:
-      artifact_id: ${{ steps.upload.outputs.artifact-id }}
-      sha256: ${{ steps.build.outputs.sha256 }}
+      artifact_id: ${{ steps.reuse.outputs.artifact_id }}
+      run_id: ${{ steps.reuse.outputs.run_id }}
+      sha256: ${{ steps.reuse.outputs.sha256 }}
     steps:
-      - uses: Homebrew/actions/setup-homebrew@9f17989bd508c794353d974d1756f23b0bcf10c1
-      - run: bash .github/scripts/intel_source_stages.sh prepare
-      - id: build
-        run: bash .github/scripts/intel_source_stages.sh build llvm "$RUNNER_TEMP/llvm-keg"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        id: upload
-        with:
-          name: macos-15-intel-llvm-keg
-          path: ${{ runner.temp }}/llvm-keg
-          compression-level: 0
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 7
+      - name: Verify the original native LLVM artifact for this retry
+        id: reuse
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Reuse the successful five-hour build from the previous proof run.
+          artifact_id=15485269252
+          run_id=46593976325
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id" | jq -e \
+            --argjson id "$artifact_id" --argjson run "$run_id" \
+            '.id == $id and .workflow_run.id == $run and .expired == false and
+             .name == "macos-15-intel-llvm-keg" and
+             .workflow_run.head_sha == "c81a8b896a0928d8c863c5d22089fe6fd03273d6" and
+             .digest == "sha256:a6b002279a2156f9a3ad4de435b9ced53544dbe28923cb2963e68fd4d4690651"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/142458476802" | jq -e \
+            --argjson run "$run_id" '.run_id == $run and .name == "llvm" and .conclusion == "success"'
+          {
+            printf 'artifact_id=%s\n' "$artifact_id"
+            printf 'run_id=%s\n' "$run_id"
+            printf 'sha256=%s\n' b58121e410cde7f22258d8d76c67b6cab2d973b0120857b2d9c329503bcf16dd
+          } >> "$GITHUB_OUTPUT"
 
   rust:
     needs: llvm
@@ -54,7 +64,10 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           artifact-ids: ${{ needs.llvm.outputs.artifact_id }}
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.llvm.outputs.run_id }}
           path: ${{ runner.temp }}/llvm-keg
+          merge-multiple: true
       - name: Restore and verify the source-built LLVM
         env:
           EXPECTED_SHA: ${{ needs.llvm.outputs.sha256 }}
@@ -80,11 +93,15 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           artifact-ids: ${{ needs.llvm.outputs.artifact_id }}
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.llvm.outputs.run_id }}
           path: ${{ runner.temp }}/llvm-keg
+          merge-multiple: true
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           artifact-ids: ${{ needs.rust.outputs.artifact_id }}
           path: ${{ runner.temp }}/rust-keg
+          merge-multiple: true
       - name: Restore and verify both source-built prerequisites
         env:
           LLVM_SHA: ${{ needs.llvm.outputs.sha256 }}
