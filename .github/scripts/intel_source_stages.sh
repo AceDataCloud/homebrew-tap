@@ -95,12 +95,18 @@ else
   printf '%s  %s\n' "$expected_sha" "$archive" | shasum --check --algorithm 256
   test ! -e "$keg"
 
-  dependencies=$(brew deps --formula "$formula")
-  while IFS= read -r dependency; do
-    if [[ -n "$dependency" ]]; then
-      brew install --formula "$dependency"
-    fi
-  done <<< "$dependencies"
+  # Use the verified build's pinned-core runtime dependencies. Install them
+  # together so a source build cannot consume the dependency list on stdin.
+  dependency_lines=$(tar -xOzf "$archive" "$formula/$version/INSTALL_RECEIPT.json" \
+    | jq -er '.runtime_dependencies | map(.full_name // error("missing dependency name")) | join("\n")')
+  if [[ -n "$dependency_lines" ]]; then
+    dependencies=()
+    while IFS= read -r dependency; do
+      dependencies+=("$dependency")
+    done <<< "$dependency_lines"
+    printf 'Runtime dependencies from %s receipt: %s\n' "$formula" "${dependencies[*]}"
+    brew install --formula "${dependencies[@]}" </dev/null
+  fi
   if brew list --versions "$formula" >/dev/null; then
     brew unlink "$formula"
   fi
