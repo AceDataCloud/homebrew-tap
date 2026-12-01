@@ -23,11 +23,15 @@ core_dir="$repository/Library/Taps/homebrew/homebrew-core"
 if [[ "$operation" == prepare ]]; then
   git -C "$repository" fetch --depth=1 https://github.com/Homebrew/brew.git "$brew_revision"
   git -C "$repository" checkout --detach FETCH_HEAD
+  # The hosted image can modify its core recipes, so keep that checkout intact.
+  if [[ -e "$core_dir" || -L "$core_dir" ]]; then
+    mv "$core_dir" "$RUNNER_TEMP/preinstalled-homebrew-core"
+  fi
   mkdir -p "$core_dir"
-  git -C "$core_dir" init --quiet
-  git -C "$core_dir" fetch --depth=1 "$core_remote" "$core_revision"
+  git -C "$core_dir" -c init.defaultBranch=main init --quiet
+  git -C "$core_dir" remote add origin "$core_remote"
+  git -C "$core_dir" fetch --depth=1 origin "$core_revision"
   git -C "$core_dir" checkout --detach FETCH_HEAD
-  git -C "$core_dir" config remote.origin.url "$core_remote"
   printf '%s\n' 'HOMEBREW_NO_AUTO_UPDATE=1' 'HOMEBREW_NO_INSTALL_FROM_API=1' \
     'HOMEBREW_NO_INSTALL_CLEANUP=1' >> "$GITHUB_ENV"
   brew config
