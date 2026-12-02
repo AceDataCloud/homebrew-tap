@@ -47,30 +47,110 @@ jobs:
       - name: Set up Homebrew
         uses: Homebrew/actions/setup-homebrew@9f17989bd508c794353d974d1756f23b0bcf10c1
 
-      - name: Tap + install from source
-        run: |
-          brew tap acedatacloud/tap https://github.com/AceDataCloud/homebrew-tap
-          tap_dir="$(brew --repository acedatacloud/tap)"
-          git -C "$tap_dir" fetch origin "$GITHUB_SHA"
-          git -C "$tap_dir" checkout --detach FETCH_HEAD
-          brew install --build-from-source --verbose acedatacloud/tap/coding-bridge acedatacloud/tap/acedatacloud-cli
+      - name: Install, test and audit every tap formula
+        run: bash .github/scripts/test_tap_install.sh
 
-      - name: Verify the CLI works
-        run: |
-          coding-bridge --help
-          coding-bridge status
-          coding-bridge service --help
+  # Intel core bottles are unavailable. Separate the native LLVM and Rust
+  # builds so each can finish within the hosted runner's six-hour job limit.
+  intel-llvm:
+    runs-on: macos-15-intel
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.seed.outputs.sha256 || steps.build.outputs.sha256 }}
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@9f17989bd508c794353d974d1756f23b0bcf10c1
+      - name: Reuse the verified Intel llvm archive when available
+        id: seed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/intel_source_stages.sh reuse llvm "$RUNNER_TEMP/llvm-keg"
+      - if: steps.seed.outputs.sha256 == ''
+        run: bash .github/scripts/intel_source_stages.sh prepare
+      - id: build
+        if: steps.seed.outputs.sha256 == ''
+        run: bash .github/scripts/intel_source_stages.sh build llvm "$RUNNER_TEMP/llvm-keg"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        id: upload
+        with:
+          name: macos-15-intel-llvm-keg
+          path: ${{ runner.temp }}/llvm-keg
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
 
-      - name: Run the formula's own test block
-        run: |
-          brew test acedatacloud/tap/coding-bridge
-          brew test acedatacloud/tap/acedatacloud-cli
+  intel-rust:
+    needs: intel-llvm
+    runs-on: macos-15-intel
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.seed.outputs.sha256 || steps.build.outputs.sha256 }}
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@9f17989bd508c794353d974d1756f23b0bcf10c1
+      - name: Reuse the verified Intel rust archive when available
+        id: seed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LLVM_SHA: ${{ needs.intel-llvm.outputs.sha256 }}
+        run: bash .github/scripts/intel_source_stages.sh reuse rust "$RUNNER_TEMP/rust-keg" "$LLVM_SHA"
+      - if: steps.seed.outputs.sha256 == ''
+        run: bash .github/scripts/intel_source_stages.sh prepare
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: steps.seed.outputs.sha256 == ''
+        with:
+          artifact-ids: ${{ needs.intel-llvm.outputs.artifact_id }}
+          path: ${{ runner.temp }}/llvm-keg
+          merge-multiple: true
+      - name: Restore and verify the source-built LLVM
+        if: steps.seed.outputs.sha256 == ''
+        env:
+          LLVM_SHA: ${{ needs.intel-llvm.outputs.sha256 }}
+        run: bash .github/scripts/intel_source_stages.sh restore llvm "$RUNNER_TEMP/llvm-keg" "$LLVM_SHA"
+      - id: build
+        if: steps.seed.outputs.sha256 == ''
+        run: bash .github/scripts/intel_source_stages.sh build rust "$RUNNER_TEMP/rust-keg"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        id: upload
+        with:
+          name: macos-15-intel-rust-keg
+          path: ${{ runner.temp }}/rust-keg
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
 
-      - name: Verify installed adc media commands with a local HTTP fixture
-        run: python3 "$(brew --repository acedatacloud/tap)/.github/scripts/test_adc_media.py" "$(brew --prefix acedatacloud/tap/acedatacloud-cli)/bin/adc"
-
-      - name: Verify brew services sees the daemon
+  install-intel:
+    name: brew install (from source) (macos-15-intel)
+    needs: [intel-llvm, intel-rust]
+    runs-on: macos-15-intel
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@9f17989bd508c794353d974d1756f23b0bcf10c1
+      - run: bash .github/scripts/intel_source_stages.sh prepare
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.intel-llvm.outputs.artifact_id }}
+          path: ${{ runner.temp }}/llvm-keg
+          merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.intel-rust.outputs.artifact_id }}
+          path: ${{ runner.temp }}/rust-keg
+          merge-multiple: true
+      - name: Restore and verify both source-built prerequisites
+        env:
+          LLVM_SHA: ${{ needs.intel-llvm.outputs.sha256 }}
+          RUST_SHA: ${{ needs.intel-rust.outputs.sha256 }}
         run: |
-          # The service block must register; we do NOT start it (that needs a
-          # paired node token, which CI has no way to obtain).
-          brew services list | grep -i coding-bridge
+          bash .github/scripts/intel_source_stages.sh restore llvm "$RUNNER_TEMP/llvm-keg" "$LLVM_SHA"
+          bash .github/scripts/intel_source_stages.sh restore rust "$RUNNER_TEMP/rust-keg" "$RUST_SHA"
+      - name: Install, test and audit every tap formula
+        run: bash .github/scripts/test_tap_install.sh

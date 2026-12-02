@@ -25,6 +25,22 @@ CASES = [
      {"task_id": "clip43"}),
     (["wait", "clip42", "--service", "kling", "--json"], "/kling/tasks", {"action": "retrieve", "id": "clip42"},
      {"id": "clip42", "response": {"success": True, "video_url": "https://example.com/result.mp4"}}),
+    (["video", "Paper boat", "--service", "happyhorse", "--resolution", "720P", "--duration", "5", "--json"],
+     "/happyhorse/videos", {"action": "generate", "prompt": "Paper boat", "model": "happyhorse-1.1-t2v",
+                            "resolution": "720P", "duration": 5, "async": True},
+     {"task_id": "horse42"}),
+    (["wait", "horse42", "--service", "happyhorse", "--json"], "/happyhorse/tasks",
+     {"action": "retrieve", "id": "horse42"},
+     {"id": "horse42", "response": {"task_id": "horse42", "success": True,
+         "data": [{"video_url": "https://example.com/horse.mp4", "state": "succeeded"}]}}),
+    (["video", "Slow pan", "--service", "wan", "--resolution", "480P",
+      "--image-url", "https://example.com/frame.jpg", "--json"],
+     "/wan/videos", {"action": "image2video", "model": "wan2.6-i2v", "prompt": "Slow pan",
+                     "resolution": "480P", "image_url": "https://example.com/frame.jpg", "async": True},
+     {"task_id": "wan42"}),
+    (["wait", "wan42", "--service", "wan", "--json"], "/wan/tasks", {"action": "retrieve", "id": "wan42"},
+     {"id": "wan42", "response": {"task_id": "wan42", "success": True,
+         "video_url": "https://example.com/wan.mp4", "state": "completed"}}),
 ]
 
 

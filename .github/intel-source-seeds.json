@@ -1,0 +1,19 @@
+{
+  "llvm": {
+    "id": 15485269252,
+    "run": 46593976325,
+    "head": "c81a8b896a0928d8c863c5d22089fe6fd03273d6",
+    "name": "macos-15-intel-llvm-keg",
+    "digest": "sha256:a6b002279a2156f9a3ad4de435b9ced53544dbe28923cb2963e68fd4d4690651",
+    "sha256": "b58121e410cde7f22258d8d76c67b6cab2d973b0120857b2d9c329503bcf16dd"
+  },
+  "rust": {
+    "id": 15525236230,
+    "run": 46674152930,
+    "head": "89ca17df755ee62aa38a7514323021d14fb826f4",
+    "name": "macos-15-intel-rust-keg",
+    "digest": "sha256:8ebde9763d57d50038d7d25ddae54cd56cb32c95dc1109e46313cf3a337dc33d",
+    "sha256": "827a817b5af79cf78b47197f59a3308aebd8f6e812ff0e67f867a0fae40d8672",
+    "llvm_sha256": "b58121e410cde7f22258d8d76c67b6cab2d973b0120857b2d9c329503bcf16dd"
+  }
+}
