@@ -3,8 +3,8 @@ class AcedatacloudCli < Formula
 
   desc "Generate media, search the web and retrieve Ace Data Cloud tasks"
   homepage "https://github.com/AceDataCloud/AceDataCloudCli"
-  url "https://files.pythonhosted.org/packages/2c/a1/3014ac4bd9de1bf635412fc4eb61b563047e5d67911f3d13f6d715bcbb88/acedatacloud_cli-2026.12.1.0.tar.gz"
-  sha256 "2bfea1d9446c4853cfb5e880eb995faf55bbc3a9020e4772774552aa4d036811"
+  url "https://files.pythonhosted.org/packages/bb/dd/17244cd27b7d16a61e9ea1d301fb0dca99747c003b7b68b425af1ea5061c/acedatacloud_cli-2026.12.8.0.tar.gz"
+  sha256 "d70bd0c73f5dcd8c084f099fcbe3293f2ce8a92e01263482bdf1260dcd2e3a34"
   license "MIT"
 
   depends_on "certifi" => :no_linkage
