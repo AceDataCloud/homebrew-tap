@@ -3,8 +3,8 @@ class MidjourneyCli < Formula
 
   desc "Generate and inspect Midjourney images and videos through Ace Data Cloud"
   homepage "https://github.com/AceDataCloud/Clis/tree/main/midjourney"
-  url "https://files.pythonhosted.org/packages/ab/c5/7cee47fbae092cb89e0a6745556f93318404acabe801e260727e36824631/midjourney_pro_cli-2026.6.19.0.tar.gz"
-  sha256 "4adeb86e083daf5b5809c3011e182c3d0c887aa1f4000e41f9ed49386c6c5256"
+  url "https://files.pythonhosted.org/packages/86/62/a3bd252f1ba65af99b5f0a053d4c4ea7d6ba3ef3494d73a00a08b294a15d/midjourney_pro_cli-2026.12.8.0.tar.gz"
+  sha256 "c9640ce63dfae9d04ccb01007b312d0a9c0a00a34859d7d1a4eb1103f6eb6e2c"
   license "MIT"
 
   depends_on "certifi" => :no_linkage
