@@ -3,8 +3,8 @@ class WanCli < Formula
 
   desc "Generate and inspect Wan videos"
   homepage "https://github.com/AceDataCloud/WanCli"
-  url "https://files.pythonhosted.org/packages/54/5d/0ec3c046a0afc0f211e5b600c1ff396a9950625e5b1c1a85325d95009a5f/wan_cli-2026.11.22.1.tar.gz"
-  sha256 "1275fb3391d14c6539288f098f9b7cf1ac2061dbb772c0f464ebcde5758d408c"
+  url "https://files.pythonhosted.org/packages/ab/77/74edcbe6b7ff78c737301ae71eb77ff82eb2a527f6412c89fa14f0143b98/wan_cli-2026.12.6.1.tar.gz"
+  sha256 "c90f932a1254e1344c8ecd563b19232600f7b94a2c36c714ebf8f72fd9e68c11"
   license "MIT"
 
   depends_on "certifi" => :no_linkage

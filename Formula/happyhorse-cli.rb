@@ -3,8 +3,8 @@ class HappyhorseCli < Formula
 
   desc "Generate and inspect HappyHorse videos"
   homepage "https://github.com/AceDataCloud/HappyHorseCli"
-  url "https://files.pythonhosted.org/packages/08/0c/672c48b2e4b77f4ca9b4520a9afccd6813f2211c574e451e3a471c64db16/happyhorse_cli-2026.11.22.8.tar.gz"
-  sha256 "07d7e95c6704ea1fad7b204ce6302e9258ac4c6b309aed0a6ee75ec398f8d4c1"
+  url "https://files.pythonhosted.org/packages/b0/5d/a556bbd067660cce9ea8cdc1a8b9d56a5c117bffff9d92ea565b22735ab4/happyhorse_cli-2026.12.6.10.tar.gz"
+  sha256 "acef352015cb626e88d03c49ec1c9fa9ff4c427a8c5a23d3deafe69999a8ad24"
   license "MIT"
 
   depends_on "certifi" => :no_linkage
